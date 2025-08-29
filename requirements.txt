@@ -1,0 +1,19 @@
+# __define-ocg__ ML Challenge Dependencies
+# Core ML and Data Science
+pandas>=1.5.0
+numpy>=1.21.0
+scikit-learn>=1.1.0
+joblib>=1.2.0
+
+# Web API Framework
+fastapi>=0.95.0
+uvicorn[standard]>=0.20.0
+python-multipart>=0.0.6
+
+# Testing
+pytest>=7.0.0
+pytest-cov>=4.0.0
+
+# Development and Utilities
+python-dotenv>=1.0.0
+pydantic>=2.0.0

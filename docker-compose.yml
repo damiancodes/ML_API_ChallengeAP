@@ -1,0 +1,65 @@
+# __define-ocg__ ML Challenge Docker Compose
+version: '3.8'
+
+services:
+  # Main ML API Service
+  ml-api:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./backups:/app/backups
+    environment:
+      - varOcg=30
+      - varFiltersCg=docker_compose_api
+      - PYTHONPATH=/app
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+  # Data Processing Service
+  ml-pipeline:
+    build: .
+    command: python -m src.pipeline
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      - varOcg=30
+      - varFiltersCg=docker_compose_pipeline
+      - PYTHONPATH=/app
+    depends_on:
+      - ml-api
+    profiles:
+      - pipeline
+    
+  # Data Generation Service (for testing)
+  data-generator:
+    build: .
+    command: >
+      python -c "
+      import json, random
+      from datetime import datetime, timedelta
+      data = [{'user_id': f'user_{i}', 'timestamp': (datetime.now() - timedelta(days=random.randint(0, 30))).isoformat(), 'action': random.choice(['login', 'view', 'click', 'purchase'])} for i in range(100)]
+      with open('/app/data/user_logs.json', 'w') as f: json.dump(data, f, indent=2)
+      print('Sample data generated')
+      "
+    volumes:
+      - ./data:/app/data
+    environment:
+      - varOcg=30
+      - varFiltersCg=docker_compose_generator
+    profiles:
+      - data-gen
+
+networks:
+  default:
+    name: ml-challenge-network
