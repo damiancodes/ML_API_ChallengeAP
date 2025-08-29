@@ -30,7 +30,7 @@ ml_challenge/
 │── README.md                   # This file
 ```
 
-## 🚀 Features
+##  Features
 
 - **Professional Code Structure**: Modular design with clear separation of concerns
 - **Comprehensive ETL Pipeline**: Data ingestion, validation, transformation, and aggregation
@@ -43,13 +43,13 @@ ml_challenge/
 - **Logging**: Comprehensive logging throughout the pipeline
 - **Error Handling**: Robust error handling with custom exceptions
 
-## 📋 Requirements
+##  Requirements
 
 - Python 3.11+
 - Docker and Docker Compose (for containerized deployment)
 - 4GB+ RAM (for model training)
 
-## 🛠️ Installation
+##  Installation
 
 ### Option 1: Local Development
 
@@ -243,7 +243,7 @@ docker-compose --profile data-gen up data-generator
 - State tracking and logging
 - Error handling and recovery
 
-## 🤖 Model Training & Selection
+##  Model Training & Selection
 
 ### **Overview**
 The ML pipeline trains multiple models and automatically selects the best performing one for production use.
@@ -310,7 +310,7 @@ The pipeline includes comprehensive error handling:
 - **Detailed Logging**: Comprehensive error information
 - **State Persistence**: Pipeline state saved even on failure
 
-## 🔑 Key Variables
+##  Key Variables
 
 As required by the challenge:
 
