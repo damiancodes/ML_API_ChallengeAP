@@ -2,6 +2,10 @@
 
 A professional-grade machine learning pipeline that demonstrates ETL (Extract-Transform-Load) processes, model training, and deployment using modern best practices.
 
+
+![ML Challenge](https://res.cloudinary.com/duxu1eink/image/upload/v1756492675/ML_challenge_dashboard_ytwezi.png)
+
+
 ##  Project Structure
 
 ```
