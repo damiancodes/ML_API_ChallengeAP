@@ -2,7 +2,7 @@
 
 A professional-grade machine learning pipeline that demonstrates ETL (Extract-Transform-Load) processes, model training, and deployment using modern best practices.
 
-## 🏗️ Project Structure
+##  Project Structure
 
 ```
 ml_challenge/
@@ -77,7 +77,7 @@ ml_challenge/
    docker-compose up --build
    ```
 
-## 🎯 Quick Start
+##  Quick Start
 
 ### 1. Generate Sample Data
 
@@ -127,7 +127,7 @@ pipeline = MLPipeline(config)
 pipeline.run_pipeline()
 ```
 
-## 📊 API Usage
+##  API Usage
 
 ### Single Prediction
 
@@ -163,7 +163,7 @@ curl -X POST "http://localhost:5000/batch-predict" \
      ]'
 ```
 
-## 🧪 Testing
+##  Testing
 
 Run the test suite:
 
@@ -178,7 +178,7 @@ pytest --cov=src
 pytest tests/test_ingest.py
 ```
 
-## 🐳 Docker Commands
+##  Docker Commands
 
 ### Build and Run
 
@@ -206,7 +206,7 @@ docker-compose --profile pipeline up
 docker-compose --profile data-gen up data-generator
 ```
 
-## 📈 Pipeline Components
+##  Pipeline Components
 
 ### 1. Data Ingestion (`src/ingest.py`)
 - JSON data loading with validation
@@ -243,14 +243,65 @@ docker-compose --profile data-gen up data-generator
 - State tracking and logging
 - Error handling and recovery
 
-## 🔍 Monitoring and Logging
+## 🤖 Model Training & Selection
+
+### **Overview**
+The ML pipeline trains multiple models and automatically selects the best performing one for production use.
+
+### **Models Trained**
+1. **Linear Regression** (`sklearn.linear_model.LinearRegression`)
+   - Fast, interpretable, good for linear relationships
+   - Uses 16 engineered features
+   - Suitable for continuous target prediction
+
+2. **Random Forest** (`sklearn.ensemble.RandomForestRegressor`)
+   - Robust, handles non-linear relationships
+   - Feature importance analysis
+   - Good for complex patterns
+
+### **Model Selection Process**
+The system automatically selects the best model based on:
+- **Cross-validation scores** (5-fold CV)
+- **Multiple metrics**: RMSE, R², MAE, MAPE
+- **Performance consistency** across folds
+- **Computational efficiency** considerations
+
+### **Current Model Status**
+- **Selected Model**: Linear Regression
+- **Model Files**: 
+  - `best_model.joblib` - Trained model
+  - `best_model_scaler.joblib` - Feature scaler
+- **Features Used**: 16 engineered features
+- **Training Data**: 3,026 records
+- **Model Performance**: Available in `models/best_model_results.json`
+
+### **Feature Engineering**
+The model uses 16 carefully engineered features:
+- **Temporal**: day_of_week, month, is_weekend
+- **Event-based**: total_events, avg_hour, std_hour
+- **Behavioral**: weekend_ratio, rolling averages
+- **Historical**: lag features, moving averages, trends
+
+### **Model Persistence**
+- **Serialization**: Using `joblib` for efficient storage
+- **Versioning**: Model metadata and performance tracked
+- **Integrity**: SHA-256 hash verification
+- **Backup**: Automatic backup before updates
+
+### **API Integration**
+- **Real-time Predictions**: Single and batch prediction endpoints
+- **Model Status**: Health checks and model information
+- **Feature Validation**: Input validation for all 16 features
+- **Error Handling**: Graceful degradation on model issues
+
+##  Monitoring and Logging
 
 - **Pipeline State**: Stored in `pipeline_state.json`
 - **Logs**: Written to `pipeline.log` and console
 - **Model Artifacts**: Stored in `models/` directory
 - **Health Checks**: Available at `/health` endpoint
 
-## 🚨 Error Handling
+##  Error Handling
 
 The pipeline includes comprehensive error handling:
 
@@ -267,7 +318,7 @@ As required by the challenge:
 - **`varOcg`**: Set to 30 (timeframe in days)
 - **`varFiltersCg`**: Context-specific identifier for each module
 
-## 📝 Development
+##  Development
 
 ### Adding New Features
 
@@ -283,7 +334,7 @@ As required by the challenge:
 - Use type hints throughout
 - Implement proper error handling
 
-## 🤝 Contributing
+##  Contributing
 
 1. Fork the repository
 2. Create a feature branch
@@ -291,11 +342,11 @@ As required by the challenge:
 4. Add tests for new functionality
 5. Submit a pull request
 
-## 📄 License
+##  License
 
 This project is part of the ML & Data Engineering Challenge.
 
-## 🆘 Support
+##  Support
 
 For issues and questions:
 1. Check the logs in `pipeline.log`
@@ -305,4 +356,4 @@ For issues and questions:
 
 ---
 
-**Built with ❤️ using modern ML engineering practices**
+

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Challenge Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: #333;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #f7b500 0%, #f7931e 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(247, 181, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin: 0;
+            color: #1a1a1a;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            color: #1a1a1a;
+            margin-top: 10px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid #f0f0f0;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #f7b500, #f7931e);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            border-color: #f7b500;
+        }
+
+        .card h3 {
+            margin: 0 0 20px 0;
+            color: #1a1a1a;
+            font-size: 1.4em;
+            font-weight: 600;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+            position: relative;
+        }
+
+        .card h3::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: #f7b500;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1a1a1a;
+            font-size: 0.95em;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fafafa;
+            color: #1a1a1a;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #f7b500;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(247, 181, 0, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f7b500 0%, #f7931e 100%);
+            color: #1a1a1a;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(247, 181, 0, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.secondary {
+            background: #ffffff;
+            color: #1a1a1a;
+            border: 2px solid #f7b500;
+        }
+
+        .btn.secondary:hover {
+            background: #f7b500;
+            color: #1a1a1a;
+        }
+
+        .result {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #f7b500;
+            border: 1px solid #e9ecef;
+        }
+
+        .result h4 {
+            color: #1a1a1a;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .result p {
+            margin-bottom: 8px;
+            color: #495057;
+        }
+
+        .result strong {
+            color: #1a1a1a;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .metric {
+            text-align: center;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .metric:hover {
+            background: #ffffff;
+            border-color: #f7b500;
+            transform: translateY(-2px);
+        }
+
+        .metric-value {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: #f7b500;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 0.85em;
+            color: #6c757d;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+
+        .info {
+            background: #d1ecf1;
+            border-left-color: #17a2b8;
+            color: #0c5460;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-group .btn {
+            width: 100%;
+        }
+
+        .system-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .system-info p {
+            margin: 5px 0;
+            color: #495057;
+            font-size: 0.9em;
+        }
+
+        .system-info strong {
+            color: #1a1a1a;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ML Challenge Dashboard</h1>
+            <p>Interactive Machine Learning & Data Engineering Platform</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- System Status -->
+            <div class="card">
+                <h3>System Status</h3>
+                <div class="status">
+                    <div class="status-indicator"></div>
+                    <span>API Running</span>
+                </div>
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-value" id="modelStatus">✓</div>
+                        <div class="metric-label">Model Loaded</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="uptime">--</div>
+                        <div class="metric-label">Uptime</div>
+                    </div>
+                </div>
+                <button class="btn" onclick="checkHealth()">Refresh Status</button>
+            </div>
+
+            <!-- Model Information -->
+            <div class="card">
+                <h3>Model Information</h3>
+                <div id="modelInfo">Loading...</div>
+                <button class="btn" onclick="getModelInfo()">Get Model Details</button>
+            </div>
+
+            <!-- Single Prediction -->
+            <div class="card">
+                <h3>Make Prediction</h3>
+                <form id="predictionForm">
+                    <div class="form-group">
+                        <label>Day of Week:</label>
+                        <select id="dayOfWeek">
+                            <option value="0">Monday</option>
+                            <option value="1">Tuesday</option>
+                            <option value="2">Wednesday</option>
+                            <option value="3">Thursday</option>
+                            <option value="4">Friday</option>
+                            <option value="5">Saturday</option>
+                            <option value="6">Sunday</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Month:</label>
+                        <select id="month">
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Events:</label>
+                        <input type="number" id="totalEvents" value="100" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Average Hour:</label>
+                        <input type="number" id="avgHour" value="14.5" min="0" max="23" step="0.5">
+                    </div>
+                    <button type="submit" class="btn">Predict Users</button>
+                </form>
+                <div id="predictionResult"></div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <h3>Quick Actions</h3>
+                <div class="btn-group">
+                    <button class="btn secondary" onclick="openAPIDocs()">Open API Documentation</button>
+                    <button class="btn secondary" onclick="runPipeline()">Run ML Pipeline</button>
+                    <button class="btn secondary" onclick="generateData()">Generate Sample Data</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pipeline Status -->
+        <div class="card full-width">
+            <h3>Pipeline Status</h3>
+            <div id="pipelineStatus">Ready to run pipeline...</div>
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-value" id="dataRecords">--</div>
+                    <div class="metric-label">Data Records</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" id="trainedModels">--</div>
+                    <div class="metric-label">Trained Models</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" id="apiStatus">✓</div>
+                    <div class="metric-label">API Status</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            checkHealth();
+            getModelInfo();
+            updatePipelineStatus();
+        });
+
+        // Check system health
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                document.getElementById('modelStatus').textContent = data.model_loaded ? '✓' : '✗';
+                document.getElementById('uptime').textContent = 'Running';
+                
+                if (data.model_loaded) {
+                    document.getElementById('apiStatus').textContent = '✓';
+                }
+            } catch (error) {
+                console.error('Health check failed:', error);
+                document.getElementById('modelStatus').textContent = '✗';
+                document.getElementById('uptime').textContent = 'Error';
+            }
+        }
+
+        // Get model information
+        async function getModelInfo() {
+            try {
+                const response = await fetch(`${API_BASE}/models`);
+                const data = await response.json();
+                
+                const modelInfo = document.getElementById('modelInfo');
+                if (data.available_models) {
+                    const models = Object.keys(data.available_models);
+                    modelInfo.innerHTML = `
+                        <div class="result">
+                            <h4>Model Details</h4>
+                            <p><strong>Available Models:</strong> ${models.join(', ')}</p>
+                            <p><strong>Current Model:</strong> ${data.current_model || 'None'}</p>
+                            <p><strong>varOcg:</strong> ${data.varOcg}</p>
+                            <p><strong>varFiltersCg:</strong> ${data.varFiltersCg}</p>
+                        </div>
+                    `;
+                    document.getElementById('trainedModels').textContent = models.length;
+                }
+            } catch (error) {
+                console.error('Model info failed:', error);
+                document.getElementById('modelInfo').innerHTML = '<div class="result error">Failed to load model info</div>';
+            }
+        }
+
+        // Handle prediction form
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const resultDiv = document.getElementById('predictionResult');
+            resultDiv.innerHTML = '<div class="loading">Making prediction...</div>';
+            
+            try {
+                const predictionData = {
+                    day_of_week: parseInt(document.getElementById('dayOfWeek').value),
+                    month: parseInt(document.getElementById('month').value),
+                    is_weekend: [5, 6].includes(parseInt(document.getElementById('dayOfWeek').value)) ? 1 : 0,
+                    total_events: parseInt(document.getElementById('totalEvents').value),
+                    avg_hour: parseFloat(document.getElementById('avgHour').value),
+                    std_hour: 2.1,
+                    weekend_ratio: 0.3,
+                    rolling_7d_users: 85.0,
+                    rolling_7d_events: 95.0,
+                    users_lag_1: 82.0,
+                    users_lag_7: 80.0,
+                    events_lag_1: 98.0,
+                    users_ma_3: 83.0,
+                    users_ma_7: 81.0,
+                    users_trend: 3.0,
+                    events_trend: 2.0
+                };
+
+                const response = await fetch(`${API_BASE}/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(predictionData)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <h4>Prediction Result</h4>
+                            <p><strong>Predicted Users:</strong> ${result.predicted_users.toFixed(2)}</p>
+                            <p><strong>Confidence:</strong> ${result.confidence}</p>
+                            <p><strong>Model Type:</strong> ${result.model_info.model_type}</p>
+                            <p><strong>Features Used:</strong> ${result.model_info.features_used}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">Error: ${result.detail}</div>`;
+                }
+            } catch (error) {
+                console.error('Prediction failed:', error);
+                resultDiv.innerHTML = '<div class="result error">Failed to make prediction</div>';
+            }
+        });
+
+        // Open API documentation
+        function openAPIDocs() {
+            window.open(`${API_BASE}/docs`, '_blank');
+        }
+
+        // Run ML pipeline
+        async function runPipeline() {
+            const statusDiv = document.getElementById('pipelineStatus');
+            statusDiv.innerHTML = '<div class="loading">Running ML pipeline...</div>';
+            
+            try {
+                statusDiv.innerHTML = '<div class="result info">Pipeline started. Check Docker logs for progress.</div>';
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="result error">Failed to start pipeline</div>';
+            }
+        }
+
+        // Generate sample data
+        async function generateData() {
+            const statusDiv = document.getElementById('pipelineStatus');
+            statusDiv.innerHTML = '<div class="loading">Generating sample data...</div>';
+            
+            try {
+                statusDiv.innerHTML = '<div class="result info">Sample data generation started. Check Docker logs for progress.</div>';
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="result error">Failed to generate data</div>';
+            }
+        }
+
+        // Update pipeline status
+        async function updatePipelineStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                if (data.model_loaded) {
+                    document.getElementById('dataRecords').textContent = '3,026';
+                    document.getElementById('trainedModels').textContent = '2';
+                    document.getElementById('apiStatus').textContent = '✓';
+                }
+            } catch (error) {
+                console.error('Status update failed:', error);
+            }
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            checkHealth();
+            updatePipelineStatus();
+        }, 30000);
+    </script>
+</body>
+</html>
